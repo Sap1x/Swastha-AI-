@@ -1,0 +1,67 @@
+version: '3.8'
+
+services:
+  frontend:
+    image: swasthaai/frontend:latest
+    ports:
+      - "80:3000"
+    environment:
+      - NEXT_PUBLIC_API_URL=http://api-gateway:8000
+    depends_on:
+      - api-gateway
+
+  api-gateway:
+    image: swasthaai/api-gateway:latest
+    ports:
+      - "8000:8000"
+    environment:
+      - DATABASE_URL=postgresql://swasthaai:secure_password_123@postgres:5432/swasthaai_db
+      - REDIS_URL=redis://redis:6379/0
+    depends_on:
+      - postgres
+      - redis
+
+  auth-service:
+    image: swasthaai/auth-service:latest
+    ports:
+      - "8001:8001"
+    environment:
+      - DATABASE_URL=postgresql://swasthaai:secure_password_123@postgres:5432/swasthaai_db
+    depends_on:
+      - postgres
+
+  ai-service:
+    image: swasthaai/ai-service:latest
+    ports:
+      - "8002:8002"
+
+  appointment-service:
+    image: swasthaai/appointment-service:latest
+    ports:
+      - "8003:8003"
+    environment:
+      - DATABASE_URL=postgresql://swasthaai:secure_password_123@postgres:5432/swasthaai_db
+
+  notification-service:
+    image: swasthaai/notification-service:latest
+    ports:
+      - "8004:8004"
+
+  postgres:
+    image: postgres:15
+    environment:
+      - POSTGRES_USER=swasthaai
+      - POSTGRES_PASSWORD=secure_password_123
+      - POSTGRES_DB=swasthaai_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+
+volumes:
+  postgres_data:
